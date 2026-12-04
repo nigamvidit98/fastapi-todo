@@ -11,6 +11,7 @@ spec:
     metadata:
       labels:
         app: fastapi-backend
+        component: todo-api
     spec:
       containers:
         - name: backend

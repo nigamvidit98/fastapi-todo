@@ -7,6 +7,7 @@ metadata:
 spec:
   selector:
     app: fastapi-backend
+    component: todo-api
   ports:
     - name: http
       protocol: TCP
