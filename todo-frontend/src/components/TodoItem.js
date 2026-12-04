@@ -2,16 +2,12 @@ import React from "react";
 
 function TodoItem({ todo, onDelete, onUpdate }) {
   return (
-    <li className="list-group-item d-flex justify-content-between align-items-center">
-      
-      {/* ✅ Only show task (no ID) */}
-      <span>
-        {todo.task}
-      </span>
+    <li className="list-group-item todo-item">
+      <span className="todo-task">{todo.task}</span>
 
-      <div>
+      <div className="todo-actions">
         <button
-          className="btn btn-warning btn-sm me-2"
+          className="btn btn-sm update-button"
           onClick={() => {
             const newTask = prompt("Update task:", todo.task);
             if (newTask && newTask.trim() !== "") {
@@ -23,7 +19,7 @@ function TodoItem({ todo, onDelete, onUpdate }) {
         </button>
 
         <button
-          className="btn btn-danger btn-sm"
+          className="btn btn-sm delete-button"
           onClick={() => onDelete(todo.id)}
         >
           Delete

@@ -23,10 +23,10 @@ jobs:
       run: docker build -t ${{ secrets.DOCKER_USERNAME }}/backend:v8 ./backend
 
     - name: Build Frontend Image
-      run: docker build -t ${{ secrets.DOCKER_USERNAME }}/frontend:v20 ./todo-frontend
+      run: docker build -t ${{ secrets.DOCKER_USERNAME }}/frontend:v21 ./todo-frontend
 
     - name: Push Backend Image
       run: docker push ${{ secrets.DOCKER_USERNAME }}/backend:v8
 
     - name: Push Frontend Image
-      run: docker push ${{ secrets.DOCKER_USERNAME }}/frontend:v20
+      run: docker push ${{ secrets.DOCKER_USERNAME }}/frontend:v21

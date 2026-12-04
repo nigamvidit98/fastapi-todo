@@ -1,38 +1,219 @@
-.App {
+.app-background {
+  min-height: 100vh;
+  padding: 72px 20px 36px;
+  background:
+    radial-gradient(circle at 12% 12%, rgba(255, 190, 130, 0.34), transparent 28rem),
+    radial-gradient(circle at 88% 28%, rgba(153, 164, 255, 0.3), transparent 30rem),
+    linear-gradient(145deg, #f8f6ff 0%, #edf4ff 52%, #fff5ed 100%);
+}
+
+.app-container {
+  width: min(100%, 720px);
+  margin: 0 auto;
+}
+
+.app-header {
+  margin: 0 0 28px 8px;
+}
+
+.app-eyebrow {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: #7657c8;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.app-header h1 {
+  max-width: 620px;
+  margin: 0;
+  color: #242744;
+  font-size: clamp(2.2rem, 7vw, 3.65rem);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1.05;
+}
+
+.app-header p {
+  max-width: 510px;
+  margin: 16px 0 0;
+  color: #676b87;
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+
+.todo-card {
+  padding: clamp(22px, 5vw, 38px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 24px 70px rgba(58, 61, 110, 0.13);
+  backdrop-filter: blur(12px);
+}
+
+.add-todo-form {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.todo-input {
+  min-height: 50px;
+  padding: 12px 16px;
+  border: 1px solid #e0e3f2;
+  border-radius: 14px;
+  background: #fbfbff;
+  color: #242744;
+}
+
+.todo-input:focus {
+  border-color: #8b70e2;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(139, 112, 226, 0.14);
+}
+
+.add-task-button {
+  flex: 0 0 auto;
+  min-height: 50px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #7657d6, #a052c7);
+  box-shadow: 0 8px 18px rgba(118, 87, 214, 0.24);
+  color: #fff;
+  font-weight: 700;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.add-task-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 11px 22px rgba(118, 87, 214, 0.3);
+  color: #fff;
+}
+
+.add-task-button:disabled {
+  background: #b7afd3;
+  color: #fff;
+}
+
+.todo-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.todo-list-heading h2 {
+  margin: 0;
+  color: #2d3050;
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+
+.todo-count {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #f0edff;
+  color: #7055c4;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.todo-list {
+  display: grid;
+  gap: 10px;
+  border: 0;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 15px;
+  border: 1px solid #ececf5 !important;
+  border-radius: 14px !important;
+  background: #fff;
+}
+
+.todo-task {
+  overflow-wrap: anywhere;
+  color: #363954;
+  font-weight: 600;
+}
+
+.todo-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.update-button,
+.delete-button {
+  border: 0;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.update-button {
+  background: #fff2d9;
+  color: #956019;
+}
+
+.update-button:hover {
+  background: #ffe6b4;
+  color: #75490f;
+}
+
+.delete-button {
+  background: #ffe7ec;
+  color: #b5415a;
+}
+
+.delete-button:hover {
+  background: #ffd2dc;
+  color: #8e2d43;
+}
+
+.empty-state {
+  margin: 0;
+  padding: 24px 18px;
+  border: 1px dashed #d9d8eb;
+  border-radius: 14px;
+  background: #faf9ff;
+  color: #777a94;
   text-align: center;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+.app-footer {
+  margin: 20px 0 0;
+  color: #777a94;
+  font-size: 0.88rem;
+  text-align: center;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
+@media (max-width: 520px) {
+  .app-background {
+    padding: 44px 14px 28px;
   }
-}
 
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
-}
-
-.App-link {
-  color: #61dafb;
-}
-
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
+  .add-todo-form {
+    flex-direction: column;
   }
-  to {
-    transform: rotate(360deg);
+
+  .add-task-button {
+    width: 100%;
+  }
+
+  .todo-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .todo-actions {
+    align-self: flex-end;
   }
 }

@@ -9,6 +9,7 @@ import {
 } from "./Services/api";
 
 import "bootstrap/dist/css/bootstrap.min.css";
+import "./App.css";
 
 function App() {
   const [todos, setTodos] = useState([]);
@@ -63,18 +64,39 @@ function App() {
   };
 
   return (
-    <div className="container mt-5">
-      <h2 className="text-center">Todo App</h2>
+    <div className="app-background">
+      <main className="app-container">
+        <header className="app-header">
+          <span className="app-eyebrow">A little progress adds up</span>
+          <h1>Make room for what matters.</h1>
+          <p>Capture a task, take it one step at a time, and celebrate the progress.</p>
+        </header>
 
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+        <section className="todo-card" aria-label="Todo list">
+          {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
-      <AddTodo onAdd={handleAdd} />
+          <AddTodo onAdd={handleAdd} />
 
-      <TodoList
-        todos={todos}
-        onDelete={handleDelete}
-        onUpdate={handleUpdate}
-      />
+          <div className="todo-list-heading">
+            <h2>Your tasks</h2>
+            <span className="todo-count">
+              {todos.length} {todos.length === 1 ? "task" : "tasks"}
+            </span>
+          </div>
+
+          {todos.length > 0 ? (
+            <TodoList
+              todos={todos}
+              onDelete={handleDelete}
+              onUpdate={handleUpdate}
+            />
+          ) : (
+            <p className="empty-state">Nothing on the list yet. Add your first task above.</p>
+          )}
+        </section>
+
+        <p className="app-footer">One task at a time is still moving forward.</p>
+      </main>
     </div>
   );
 }

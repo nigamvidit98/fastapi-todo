@@ -13,10 +13,11 @@ test("shows a newly added todo after one successful request", async () => {
   addTodo.mockResolvedValue({ id: "new-id", task: "Buy milk" });
 
   render(<App />);
+  await screen.findByText("Nothing on the list yet. Add your first task above.");
   fireEvent.change(screen.getByPlaceholderText("Enter task"), {
     target: { value: "Buy milk" },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Add Task" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add task" }));
 
   expect(await screen.findByText("Buy milk")).toBeInTheDocument();
   expect(addTodo).toHaveBeenCalledTimes(1);

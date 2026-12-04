@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: frontend
-        image: vnigam16/frontend:v20
+        image: vnigam16/frontend:v21
         imagePullPolicy: Always
         ports:
         - containerPort: 80

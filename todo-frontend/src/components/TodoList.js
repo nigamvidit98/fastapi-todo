@@ -3,7 +3,7 @@ import TodoItem from "./TodoItem";
 
 function TodoList({ todos, onDelete, onUpdate }) {
   return (
-    <ul className="list-group">
+    <ul className="list-group todo-list">
       {todos.map((todo) => (
         <TodoItem
           key={todo.id}

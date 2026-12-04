@@ -2,26 +2,40 @@ import React, { useState } from "react";
 
 function AddTodo({ onAdd }) {
   const [task, setTask] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     const trimmedTask = task.trim();
-    if (!trimmedTask) return;
-    const added = await onAdd(trimmedTask);
-    if (added) setTask("");
+    if (!trimmedTask || isSubmitting) return;
+
+    setIsSubmitting(true);
+    try {
+      const added = await onAdd(trimmedTask);
+      if (added) setTask("");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
-    <div className="mb-3">
+    <form className="add-todo-form" onSubmit={handleSubmit}>
       <input
-        className="form-control"
+        id="todo-task"
+        className="form-control todo-input"
         value={task}
         onChange={(e) => setTask(e.target.value)}
         placeholder="Enter task"
+        aria-label="New task"
       />
-      <button className="btn btn-primary mt-2" onClick={handleSubmit}>
-        Add Task
+      <button
+        className="btn add-task-button"
+        type="submit"
+        disabled={!task.trim() || isSubmitting}
+      >
+        {isSubmitting ? "Adding..." : "Add task"}
       </button>
-    </div>
+    </form>
   );
 }
 
