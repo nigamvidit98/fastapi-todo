@@ -12,40 +12,61 @@ import "bootstrap/dist/css/bootstrap.min.css";
 
 function App() {
   const [todos, setTodos] = useState([]);
+  const [error, setError] = useState("");
 
   const fetchData = async () => {
-  try {
-    const data = await getTodos();
-    setTodos(data);
-  } catch (err) {
-    console.error(err);
-  }
-};
-
-  
+    try {
+      const data = await getTodos();
+      setTodos(data);
+      setError("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load todos");
+    }
+  };
 
   useEffect(() => {
     fetchData();
   }, []);
 
   const handleAdd = async (task) => {
-    await addTodo(task);
-    fetchData();
+    try {
+      const todo = await addTodo(task);
+      setTodos((currentTodos) => [...currentTodos, todo]);
+      setError("");
+      return true;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to add todo");
+      return false;
+    }
   };
 
   const handleDelete = async (id) => {
-    await deleteTodo(id);
-    fetchData();
+    try {
+      await deleteTodo(id);
+      setTodos((currentTodos) => currentTodos.filter((todo) => todo.id !== id));
+      setError("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete todo");
+    }
   };
 
   const handleUpdate = async (id, task) => {
-    await updateTodo(id, task);
-    fetchData();
+    try {
+      const updatedTodo = await updateTodo(id, task);
+      setTodos((currentTodos) =>
+        currentTodos.map((todo) => (todo.id === id ? updatedTodo : todo))
+      );
+      setError("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update todo");
+    }
   };
 
   return (
     <div className="container mt-5">
       <h2 className="text-center">Todo App</h2>
+
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
       <AddTodo onAdd={handleAdd} />
 

@@ -3,10 +3,11 @@ import React, { useState } from "react";
 function AddTodo({ onAdd }) {
   const [task, setTask] = useState("");
 
-  const handleSubmit = () => {
-    if (!task.trim()) return;
-    onAdd(task);
-    setTask("");
+  const handleSubmit = async () => {
+    const trimmedTask = task.trim();
+    if (!trimmedTask) return;
+    const added = await onAdd(trimmedTask);
+    if (added) setTask("");
   };
 
   return (

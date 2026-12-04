@@ -1,20 +1,23 @@
 const API_URL = "/api";
 
-export const getTodos = async () => {
-  try {
-    const res = await fetch(`${API_URL}/todos`);
-
-    if (!res.ok) {
-      console.error("Failed to fetch todos");
-      return [];
-    }
-
-    const data = await res.json();
-    return Array.isArray(data) ? data : [];
-  } catch (err) {
-    console.error("Error fetching todos:", err);
-    return [];
+const readResponse = async (res) => {
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(body || `Request failed with status ${res.status}`);
   }
+
+  return res.json();
+};
+
+export const getTodos = async () => {
+  const res = await fetch(`${API_URL}/todos`);
+  const data = await readResponse(res);
+
+  if (!Array.isArray(data)) {
+    throw new Error("Invalid response while loading todos");
+  }
+
+  return data;
 };
 
 export const addTodo = async (task) => {
@@ -25,13 +28,14 @@ export const addTodo = async (task) => {
     },
     body: JSON.stringify({ task }),
   });
-  return res.json();
+  return readResponse(res);
 };
 
 export const deleteTodo = async (id) => {
-  await fetch(`${API_URL}/todos/${id}`, {
+  const res = await fetch(`${API_URL}/todos/${id}`, {
     method: "DELETE",
   });
+  return readResponse(res);
 };
 
 export const updateTodo = async (id, task) => {
@@ -42,5 +46,5 @@ export const updateTodo = async (id, task) => {
     },
     body: JSON.stringify({ task }),
   });
-  return res.json();
+  return readResponse(res);
 };
