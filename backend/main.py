@@ -1,21 +1,32 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_swagger_ui_html
 from pydantic import BaseModel
 from pymongo import MongoClient
 from bson import ObjectId
+from prometheus_fastapi_instrumentator import Instrumentator
+import uuid
+import os
 
-client = MongoClient("mongodb://mongodb-service:27017/")
-db = client["todo_db"]
+# -------- DATABASE -------- #
+MONGO_URI = os.getenv("MONGO_URI")
+MONGO_DB = os.getenv("MONGO_DB")
+
+client = MongoClient(MONGO_URI)
+db = client[MONGO_DB]
 collection = db["todos"]
 
+# -------- APP -------- #
 app = FastAPI(
-    docs_url="/api/docs",   # disable default docs
+    docs_url="/api/docs",
     redoc_url=None,
     openapi_url="/api/openapi.json",
 )
 
-# CORS (keep open for now)
+# -------- METRICS -------- #
+Instrumentator().instrument(app).expose(app, include_in_schema=False)
+
+# -------- CORS -------- #
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -25,14 +36,26 @@ app.add_middleware(
 )
 
 # -------- MODELS -------- #
-class Todo(BaseModel):
+class TodoCreate(BaseModel):
     task: str
+
+
+class TodoResponse(BaseModel):
+    id: str
+    task: str
+
+
+# -------- HELPER -------- #
+def serialize_todo(todo) -> dict:
+    return {
+        "id": todo["id"],   # 👈 using custom id
+        "task": todo["task"]
+    }
+
 
 # -------- ROUTER -------- #
 api_router = APIRouter(prefix="/api")
 
-# In-memory DB
-#todos = []
 
 # -------- CUSTOM DOCS -------- #
 @app.get("/docs", include_in_schema=False)
@@ -40,49 +63,73 @@ def custom_docs():
     return get_swagger_ui_html(
         openapi_url="/api/openapi.json",
         title="API Docs",
-        swagger_ui_parameters={
-            "url": "/api/openapi.json"
-        },
+        swagger_ui_parameters={"url": "/api/openapi.json"},
     )
 
+
 # -------- ROUTES -------- #
+
 @api_router.get("/health")
 def health():
     return {"status": "ok"}
+
 
 @api_router.get("/")
 def read_root():
     return {"message": "Todo API is running"}
 
-@api_router.post("/todos")
-def add_todo(data: dict):
-    task = data.get("task")
-    result = collection.insert_one({"task": task})
-    return {"id": str(result.inserted_id), "task": task}
 
-@api_router.get("/todos")
+# -------- CREATE TODO -------- #
+@api_router.post("/todos", response_model=TodoResponse)
+def add_todo(todo: TodoCreate):
+    custom_id = str(uuid.uuid4())
+
+    collection.insert_one({
+        "_id": ObjectId(),     # internal
+        "id": custom_id,       # 👈 public id
+        "task": todo.task
+    })
+
+    return {
+        "id": custom_id,
+        "task": todo.task
+    }
+
+
+# -------- GET ALL TODOS -------- #
+@api_router.get("/todos", response_model=list[TodoResponse])
 def get_todos():
-    todos = []
-    for item in collection.find():
-        todos.append({
-            "id": str(item["_id"]),
-            "task": item["task"]
-        })
-    return todos
+    todos = collection.find()
+    return [serialize_todo(todo) for todo in todos]
 
-@api_router.put("/todos/{todo_id}")
-def update_todo(todo_id: str, data: dict):
-    task = data.get("task")
-    collection.update_one(
-        {"_id": ObjectId(todo_id)},
-        {"$set": {"task": task}}
+
+# -------- UPDATE TODO -------- #
+@api_router.put("/todos/{todo_id}", response_model=TodoResponse)
+def update_todo(todo_id: str, todo: TodoCreate):
+    result = collection.update_one(
+        {"id": todo_id},
+        {"$set": {"task": todo.task}}
     )
-    return {"id": todo_id, "task": task}
 
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Todo not found")
+
+    return {
+        "id": todo_id,
+        "task": todo.task
+    }
+
+
+# -------- DELETE TODO -------- #
 @api_router.delete("/todos/{todo_id}")
 def delete_todo(todo_id: str):
-    collection.delete_one({"_id": ObjectId(todo_id)})
-    return {"message": "Deleted"}
+    result = collection.delete_one({"id": todo_id})
 
-# Include router
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Todo not found")
+
+    return {"message": "Deleted successfully"}
+
+
+# -------- REGISTER ROUTER -------- #
 app.include_router(api_router)
